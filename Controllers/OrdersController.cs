@@ -15,6 +15,7 @@ namespace MVCDesignPatternsApp.Controllers
             _factory = factory;
         }
 
+        [HttpPost]
         public void CreateOrder(string productType)
         {
             var service = _factory.GetProductService(productType);

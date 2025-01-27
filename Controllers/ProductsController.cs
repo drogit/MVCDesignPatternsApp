@@ -1,21 +1,19 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using MVCDesignPatternsApp.Models;
 
 namespace MVCDesignPatternsApp.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-
     public class ProductsController : ControllerBase
     {
         // Simulating a database with a static list of products
         private static List<Product> products = new List<Product>
-    {
-        new Product { Id = 1, Name = "Laptop", Price = 1000, StockQuantity = 10 },
-        new Product { Id = 2, Name = "Smartphone", Price = 500, StockQuantity = 25 },
-        new Product { Id = 3, Name = "Tablet", Price = 300, StockQuantity = 15 }
-    };
+        {
+            new Product { Id = 1, Name = "Laptop", Price = 1000, StockQuantity = 10 },
+            new Product { Id = 2, Name = "Smartphone", Price = 500, StockQuantity = 25 },
+            new Product { Id = 3, Name = "Tablet", Price = 300, StockQuantity = 15 }
+        };
 
         // GET api/products
         [HttpGet]
@@ -24,16 +22,16 @@ namespace MVCDesignPatternsApp.Controllers
             return products;
         }
 
-        // GET api/products/5
-        [HttpGet]
+        // GET api/products/{id}
+        [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
             var product = products.FirstOrDefault(p => p.Id == id);
             if (product == null)
             {
-                return NotFound(); // Return 404 if product is not found
+                return NotFound();
             }
-            return Ok(product); // Return 200 and the product data
+            return Ok(product);
         }
 
         // POST api/products
@@ -42,16 +40,16 @@ namespace MVCDesignPatternsApp.Controllers
         {
             if (product == null)
             {
-                return BadRequest("Invalid product data"); // Return 400 if product is null
+                return BadRequest("Invalid product data");
             }
 
-            product.Id = products.Max(p => p.Id) + 1; // Set a new Id
-            products.Add(product); // Add product to the list
-            return CreatedAtRoute("DefaultApi", new { id = product.Id }, product); // Return 201 with the created product
+            product.Id = products.Max(p => p.Id) + 1;
+            products.Add(product);
+            return CreatedAtAction(nameof(Get), new { id = product.Id }, product);
         }
 
-        // PUT api/products/5
-        [HttpPut]
+        // PUT api/products/{id}
+        [HttpPut("{id}")]
         public IActionResult Put(int id, [FromBody] Product updatedProduct)
         {
             if (updatedProduct == null)
@@ -62,28 +60,28 @@ namespace MVCDesignPatternsApp.Controllers
             var product = products.FirstOrDefault(p => p.Id == id);
             if (product == null)
             {
-                return NotFound(); // Return 404 if product is not found
+                return NotFound();
             }
 
             product.Name = updatedProduct.Name;
             product.Price = updatedProduct.Price;
             product.StockQuantity = updatedProduct.StockQuantity;
 
-            return Ok(product); // Return 200 with updated product
+            return Ok(product);
         }
 
-        // DELETE api/products/5
-        [HttpDelete]
+        // DELETE api/products/{id}
+        [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
             var product = products.FirstOrDefault(p => p.Id == id);
             if (product == null)
             {
-                return NotFound(); // Return 404 if product is not found
+                return NotFound();
             }
 
-            products.Remove(product); // Remove the product
-            return Ok(); // Return 200 as a successful deletion
+            products.Remove(product);
+            return Ok();
         }
     }
 }
